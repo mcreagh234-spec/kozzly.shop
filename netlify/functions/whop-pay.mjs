@@ -1,5 +1,5 @@
 // Whop on-site checkout backend.
-//   GET  → { ok, accountId, plans: { solo, two-pack, three-pack } }  (plan for each bundle, matched by real Whop price)
+//   GET  → { ok, accountId, plans: { single, duo, trio, board } }  (plan per bundle/add-on, matched by real Whop price)
 //   POST { items:[{tier,qty}], confirmationToken, ... } → charges the whole cart as Whop line items; returns { ok, id, status, clientSecret }
 // Netlify environment variable (Site configuration → Environment variables):
 //   WHOP_API_KEY   your Whop API key (secret — never put it in the site's code)
@@ -18,7 +18,7 @@ let cache = null; // { at, accountId, plans }
 async function config(client, origin) {
   if (cache && Date.now() - cache.at < 5 * 60 * 1000) return cache;
   const cat = await (await fetch(`${origin}/data/catalog.json`)).json();
-  const tiers = cat.products.find((p) => p.featured)?.bundles?.tiers || cat.products[0].bundles.tiers;
+  const tiers = cat.products.flatMap((p) => p.bundles?.tiers || []);
   const PLAN_IDS = [...new Set(tiers.map((t) => t.whop_plan).filter((x) => /^plan_/.test(x || '')))];
   if (!PLAN_IDS.length) throw new Error('No whop_plan set on any bundle in catalog.json');
   const plans = {}; let accountId = null;
@@ -42,7 +42,7 @@ export default async (req) => {
 
   let cfg;
   try { cfg = await config(client, origin); }
-  catch (e) { console.error('Whop config failed', e?.statusCode, e?.body || e); return json(502, { ok: false, error: 'Der Zahlungsanbieter ist gerade nicht erreichbar. Bitte versuche es erneut.' }); }
+  catch (e) { console.error('Whop config failed', e?.statusCode, e?.body || e); return json(502, { ok: false, error: 'The payment provider is unavailable right now. Please try again.' }); }
 
   if (req.method === 'GET') return json(200, { ok: true, accountId: cfg.accountId, plans: cfg.plans });
   if (req.method !== 'POST') return json(405, { ok: false, error: 'Method not allowed' });

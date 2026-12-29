@@ -91,6 +91,29 @@
    },
    "reviews": [],
    "description_html": "<p>A plush, patchwork puzzle chair with a padded neck roll, clip-on light and side pocket — so you can puzzle in comfort anywhere.</p>"
+  },
+  {
+   "handle": "kozzly-puzzle-board",
+   "featured": false,
+   "addon": true,
+   "title": "Kozzly Puzzle Board",
+   "addon_desc": "Rests on the armrests, with slide-out sorting drawers and a cover for your progress.",
+   "price_cents": 2999,
+   "images": ["images/kozzly-drawers.jpg"],
+   "highlights": [],
+   "trust": [],
+   "options": [],
+   "sold_out": [],
+   "bundles": {
+    "default": 0,
+    "addons": [],
+    "gifts": {},
+    "tiers": [
+     { "id": "board", "qty": 1, "title": "Puzzle Board add-on", "subtitle": "", "badge": "", "price_cents": 2999, "compare_at_cents": 0, "gifts": [], "whop_plan": "" }
+    ]
+   },
+   "reviews": [],
+   "description_html": "<p>The puzzle board with slide-out sorting drawers and a cover, sized to rest across the chair's armrests.</p>"
   }
  ],
  "faq": []

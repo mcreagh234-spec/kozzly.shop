@@ -8,7 +8,9 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const readCart = () => { try { return JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch { return []; } };
   const writeCart = (c) => { try { localStorage.setItem(CART_KEY, JSON.stringify(c)); } catch {} renderCart(); };
-  let CAT, P, TIERS = [], sel = 0;
+  let CAT, P, TIERS = [], sel = 0, ADDON = null, addonOn = false;
+  const prodOf = (l) => CAT?.products.find((p) => p.handle === l.handle);
+  const tierOfL = (l) => prodOf(l)?.bundles?.tiers.find((t) => t.id === l.tier) || null;
 
   /* ---------- gallery ---------- */
   const track = $('.gal-track'), imgs = $$('img', track), dots = $('.gal-dots'), thumbs = $('.gal-thumbs');
@@ -46,6 +48,21 @@
     $('#sticky-compare').textContent = t.compare_at_cents ? money(t.compare_at_cents) : '';
   }
 
+  /* ---------- optional add-on (puzzle board = its own product line) ---------- */
+  function syncAddon() {
+    if (!ADDON) return;
+    let c = readCart().filter((l) => l.handle !== ADDON.handle);
+    if (addonOn) c.push({ handle: ADDON.handle, tier: ADDON.bundles.tiers[0].id, units: [{}], addons: [], gifts: [], qty: 1 });
+    writeCart(c);
+  }
+  function renderAddon() {
+    const box = $('#addon'); if (!box) return;
+    if (!ADDON) { box.hidden = true; return; }
+    box.querySelector('.addon-price').textContent = '+ ' + money(ADDON.bundles.tiers[0].price_cents);
+    const cb = $('#addon-board');
+    cb.addEventListener('change', () => { addonOn = cb.checked; syncAddon(); });
+  }
+
   function addToCart() {
     if (!P) return;
     const t = TIERS[sel], c = readCart();
@@ -60,22 +77,27 @@
   $('#sticky-atc').onclick = addToCart;
   $$('.js-atc').forEach((b) => (b.onclick = () => $('#buy').scrollIntoView({ behavior: 'smooth' })));
 
-  /* ---------- cart drawer ---------- */
-  const tierOf = (l) => TIERS.find((t) => t.id === l.tier);
+  /* ---------- cart drawer (shows every product line: chair + any add-on) ---------- */
+  const inCart = (l) => prodOf(l) && tierOfL(l);
+  const isAddon = (l) => prodOf(l)?.addon;
   function renderCart() {
-    if (!P) return;
-    const ls = readCart().filter((l) => l.handle === P.handle && tierOf(l));
-    const n = ls.reduce((s, l) => s + (l.qty || 1), 0), total = ls.reduce((s, l) => s + tierOf(l).price_cents * (l.qty || 1), 0);
+    if (!CAT) return;
+    const ls = readCart().filter(inCart);
+    const n = ls.filter((l) => !isAddon(l)).reduce((s, l) => s + (l.qty || 1), 0);
+    const total = ls.reduce((s, l) => s + tierOfL(l).price_cents * (l.qty || 1), 0);
     const badge = $('.cart-n'); badge.hidden = !n; badge.textContent = n;
     $('#dr-total').textContent = money(total);
-    $('#dr-checkout').disabled = !n;
-    $('#dr-lines').innerHTML = n ? ls.map((l, i) => `
-      <div class="dr-line"><img src="${esc(P.images[0])}" alt="">
-        <div><b>${esc(P.title)}</b><small>${esc(tierOf(l).title)}</small>
-          <div><span class="dr-qty"><button data-q="-1" data-i="${i}" aria-label="Decrease">−</button><span>${l.qty || 1}</span><button data-q="1" data-i="${i}" aria-label="Increase">+</button></span><button class="dr-rm" data-rm="${i}">Remove</button></div></div>
-        <b>${money(tierOf(l).price_cents * (l.qty || 1))}</b></div>`).join('') : '<p class="dr-empty">Your cart is empty.</p>';
-    $$('[data-q]', $('#dr-lines')).forEach((b) => (b.onclick = () => { const c = readCart().filter((l) => l.handle === P.handle && tierOf(l)); const l = c[+b.dataset.i]; l.qty = Math.max(0, Math.min(10, (l.qty || 1) + +b.dataset.q)); writeCart(c.filter((x) => x.qty > 0)); }));
-    $$('[data-rm]', $('#dr-lines')).forEach((b) => (b.onclick = () => { const c = readCart().filter((l) => l.handle === P.handle && tierOf(l)); c.splice(+b.dataset.rm, 1); writeCart(c); }));
+    $('#dr-checkout').disabled = !ls.length;
+    $('#dr-lines').innerHTML = ls.length ? ls.map((l, i) => { const p = prodOf(l), t = tierOfL(l), add = isAddon(l); return `
+      <div class="dr-line"><img src="${esc(p.images[0])}" alt="">
+        <div><b>${esc(p.title)}</b><small>${esc(add ? p.addon_desc || 'Add-on' : t.title)}</small>
+          ${add ? '<span class="dr-tag">Add-on</span>' : `<div><span class="dr-qty"><button data-q="-1" data-i="${i}" aria-label="Decrease">−</button><span>${l.qty || 1}</span><button data-q="1" data-i="${i}" aria-label="Increase">+</button></span></div>`}
+          <button class="dr-rm" data-rm="${i}">Remove</button></div>
+        <b>${money(t.price_cents * (l.qty || 1))}</b></div>`; }).join('') : '<p class="dr-empty">Your cart is empty.</p>';
+    $$('[data-q]', $('#dr-lines')).forEach((b) => (b.onclick = () => { const c = readCart().filter(inCart); const l = c[+b.dataset.i]; l.qty = Math.max(0, Math.min(10, (l.qty || 1) + +b.dataset.q)); writeCart(c.filter((x) => x.qty > 0)); }));
+    $$('[data-rm]', $('#dr-lines')).forEach((b) => (b.onclick = () => { const c = readCart().filter(inCart); c.splice(+b.dataset.rm, 1); writeCart(c); }));
+    const cb = $('#addon-board');
+    if (cb && ADDON) { addonOn = ls.some((l) => l.handle === ADDON.handle); cb.checked = addonOn; }
   }
   function openCart() { $('#drawer').classList.add('open'); $('#drawer').setAttribute('aria-hidden', 'false'); $('#scrim').hidden = false; }
   function closeCart() { $('#drawer').classList.remove('open'); $('#drawer').setAttribute('aria-hidden', 'true'); $('#scrim').hidden = true; }
@@ -116,8 +138,9 @@
 
   fetch('data/catalog.json').then((r) => r.json()).then((cat) => {
     CAT = cat; P = cat.products.find((p) => p.featured) || cat.products[0];
+    ADDON = cat.products.find((p) => p.addon) || null;
     TIERS = P.bundles.tiers; sel = Math.min(P.bundles.default || 0, TIERS.length - 1);
-    renderTiers(); renderCart(); renderRating(cat.store); renderReviews(cat.store.reviews);
+    renderTiers(); renderAddon(); renderCart(); renderRating(cat.store); renderReviews(cat.store.reviews);
     window.ttPixel?.track('ViewContent', { content_ids: [P.handle], content_type: 'product', value: TIERS[sel].price_cents / 100, currency: 'USD' });
   });
 })();

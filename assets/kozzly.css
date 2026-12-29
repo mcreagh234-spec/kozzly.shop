@@ -86,6 +86,20 @@ section{padding:72px 0}
 .tier .badge{position:absolute;top:-11px;right:14px;background:var(--plum);color:#f6e4c8;font-size:.64rem;font-weight:600;letter-spacing:.1em;padding:3px 10px;border-radius:6px}
 .tier .each{display:block;color:var(--gold-d);font-size:.78rem;font-weight:500}
 
+/* optional add-on */
+.addon{display:grid;grid-template-columns:62px 1fr 26px;gap:13px;align-items:center;padding:14px;border:1.5px solid var(--sand);border-radius:16px;background:#fff;cursor:pointer;transition:.2s}
+.addon:has(#addon-board:checked){border-color:var(--gold-d);background:var(--blush-2);box-shadow:0 6px 18px rgba(169,96,59,.12)}
+.addon input{position:absolute;opacity:0;pointer-events:none}
+.addon>img{width:62px;height:62px;border-radius:11px;object-fit:cover}
+.addon-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.addon-tx b{color:var(--plum);font-size:.98rem;font-weight:600}
+.addon-tx small{color:var(--mute);font-size:.82rem;line-height:1.35}
+.addon-price{color:var(--gold-d);font-weight:600;font-size:.9rem;margin-top:3px}
+.addon-tick{width:24px;height:24px;border-radius:7px;border:2px solid #cdbcab;display:grid;place-items:center}
+.addon:has(#addon-board:checked) .addon-tick{background:var(--gold-d);border-color:var(--gold-d)}
+.addon:has(#addon-board:checked) .addon-tick::after{content:"";width:11px;height:6px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(-45deg);margin-top:-2px}
+.dr-tag{display:inline-block;background:var(--blush);color:var(--gold-d);font-size:.72rem;font-weight:600;padding:2px 8px;border-radius:6px;margin-top:4px}
+
 /* Buttons */
 .btn{display:block;width:100%;padding:18px 24px;border-radius:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;font-size:.95rem;transition:transform .15s,box-shadow .15s}
 .btn:active{transform:scale(.98)}
