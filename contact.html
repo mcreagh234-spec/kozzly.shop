@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact — Kozzly</title><meta name="description" content="Get in touch with the Kozzly team">
+<link rel="icon" href="images/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/kozzly.css"></head>
+<body>
+<header class="hdr"><span></span><a href="index.html" class="logo"><img src="images/logo-h.png" alt="Kozzly" width="190" height="46"></a><a href="index.html#buy" class="ico" aria-label="Shop"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></a></header>
+<main><div class="page">
+<h1>Contact us</h1>
+<p class="muted">Questions about your order, delivery or the chair? Send us a message and we'll usually reply within 1 business day. Or email <a href="mailto:support@kozzly.com">support@kozzly.com</a>.</p>
+<form class="cf" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="/contact.html?sent=1">
+<input type="hidden" name="form-name" value="contact"><p hidden><input name="bot-field"></p>
+<input name="name" placeholder="Name" required autocomplete="name" aria-label="Name">
+<input name="email" type="email" placeholder="Email" required autocomplete="email" aria-label="Email">
+<input name="order" placeholder="Order number (optional)" aria-label="Order number">
+<textarea name="message" placeholder="Your message" required aria-label="Message"></textarea>
+<button class="btn btn-main" type="submit">Send message</button>
+<p class="muted" style="font-size:.8rem">See how we handle your details in our <a href="privacy.html">Privacy Policy</a>.</p>
+</form>
+<p class="news-ok" id="sent" hidden>Thanks! Your message is on its way. We'll be in touch soon.</p>
+<script>if(new URLSearchParams(location.search).has('sent')){document.getElementById('sent').hidden=false;document.querySelector('.cf').hidden=true;}</script>
+</div></main>
+<footer class="ftr"><div class="wrap ftr-grid">
+<div><img src="images/logo-h.png" alt="Kozzly" class="ftr-logo" width="190" height="46"><p>The cosy puzzle chair — puzzle in comfort, anywhere.</p></div>
+<div><h4>Shop</h4><a href="index.html#buy">Puzzle Chair</a><a href="index.html#how">How it works</a></div>
+<div><h4>Help</h4><a href="contact.html">Contact</a><a href="index.html#faq">FAQ</a><a href="shipping.html">Shipping &amp; returns</a></div>
+<div><h4>Legal</h4><a href="refund.html">Refund Policy</a><a href="shipping.html">Shipping Policy</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a></div>
+</div><p class="copy">© 2026 Kozzly · All prices in USD.</p></footer>
+</body></html>

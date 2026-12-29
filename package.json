@@ -1,0 +1,8 @@
+{
+  "name": "kozzly-store",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@whop/sdk": "2.8.1"
+  }
+}
