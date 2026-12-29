@@ -21,7 +21,22 @@
   const tierOf = (l) => product(l.handle).bundles?.tiers.find((x) => x.id === l.tier) || null;
   const linePrice = (l) => { const t = tierOf(l); return t ? t.price_cents : product(l.handle).price_cents; };
 
-  function renderState() {} // free-text State / Province input, no dropdown needed
+  const US_STATES = { AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware', DC: 'District of Columbia', FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming' };
+  const CA_PROVINCES = { AB: 'Alberta', BC: 'British Columbia', MB: 'Manitoba', NB: 'New Brunswick', NL: 'Newfoundland and Labrador', NS: 'Nova Scotia', NT: 'Northwest Territories', NU: 'Nunavut', ON: 'Ontario', PE: 'Prince Edward Island', QC: 'Quebec', SK: 'Saskatchewan', YT: 'Yukon' };
+  // Swap the State field between a dropdown (US / Canada) and a free-text input (everywhere else).
+  function renderState() {
+    const wrap = $('#state')?.closest('.f'); if (!wrap) return;
+    const country = $('#country')?.value || 'US';
+    const cur = $('#state')?.value || '';
+    const list = country === 'US' ? US_STATES : country === 'CA' ? CA_PROVINCES : null;
+    const label = country === 'US' ? 'State' : country === 'CA' ? 'Province' : 'State / Province / County';
+    if (list) {
+      const opts = Object.entries(list).map(([a, n]) => `<option value="${a}" ${cur === a || cur === n ? 'selected' : ''}>${n}</option>`).join('');
+      wrap.innerHTML = `<select id="state" name="state" autocomplete="address-level1" required><option value="" disabled ${cur ? '' : 'selected'}></option>${opts}</select><label for="state">${label}</label>`;
+    } else {
+      wrap.innerHTML = `<input id="state" name="state" autocomplete="address-level1" placeholder=" " value="${esc(cur)}"><label for="state">${label}</label>`;
+    }
+  }
 
   /* The whole cart is charged in one Whop payment: each bundle is a Whop plan, sent with its quantity. */
   function renderSummary() {
@@ -168,6 +183,7 @@
     if (st && st !== 'succeeded') showError(st === 'canceled' ? 'The payment was canceled. Please try again.' : 'Your payment did not go through. Please try again.');
         $('#co-form').addEventListener('input', (e) => e.target.closest('.f')?.classList.remove('bad'));
     $('#co-form').addEventListener('submit', (e) => { e.preventDefault(); if (payments) run(); });
+    $('#country').addEventListener('change', renderState);
     const t = $('.co-sum-toggle');
     t.addEventListener('click', () => { const open = document.body.classList.toggle('sum-open'); t.setAttribute('aria-expanded', open); t.querySelector('span').firstChild.textContent = open ? 'Hide order summary ' : 'Show order summary '; });
     initWhop();
