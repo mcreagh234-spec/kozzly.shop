@@ -5,27 +5,81 @@
   "locale": "en-US",
   "announcement": "Puzzle in comfort · Free shipping · 30-day returns",
   "support_email": "support@kozzly.com",
-  "shipping": { "label": "Free shipping", "flat_fee_cents": 0, "free_over_cents": 0 },
-  "socials": { "tiktok": "", "instagram": "", "youtube": "", "facebook": "" },
+  "shipping": {
+   "label": "Free shipping",
+   "flat_fee_cents": 0,
+   "free_over_cents": 0
+  },
+  "socials": {
+   "tiktok": "",
+   "instagram": "",
+   "youtube": "",
+   "facebook": ""
+  },
   "videos": [],
   "reviews_title": "Loved by puzzlers everywhere",
   "logo": "images/logo-h.png",
   "shipping_options": [
-   { "id": "standard", "label": "Free shipping", "eta": "7–14 business days", "price_cents": 0 }
+   {
+    "id": "standard",
+    "label": "Free shipping",
+    "eta": "7–14 business days",
+    "price_cents": 0
+   }
   ],
   "rating": 4.8,
   "reviews_count": 280,
   "reviews": [
-   { "stars": 5, "author": "Charlotte M.", "text": "I usually do my puzzles at the dining table, but having to clear everything away before dinner was getting annoying. Being able to sit comfortably in bed and pick up where I left off is so much nicer." },
-   { "stars": 5, "author": "Emily R.", "text": "The little drawers are probably my favourite feature. I can separate all my pieces without having little piles everywhere." },
-   { "stars": 5, "author": "Sophie T.", "text": "Such a lovely idea for anyone who enjoys puzzles. The backrest makes it feel like a proper little hobby station rather than just a board on your lap." },
-   { "stars": 5, "author": "Grace W.", "text": "My cat has a habit of sitting right in the middle of whatever puzzle I'm working on. The protective cover is such a clever addition." },
-   { "stars": 5, "author": "Lucy H.", "text": "Perfect for a quiet Sunday afternoon with a cup of tea and something on the telly. Really cosy." },
-   { "stars": 5, "author": "Hannah D.", "text": "I never liked sitting at the kitchen table for hours doing puzzles. Having everything within reach while leaning against a cushion makes so much more sense." },
-   { "stars": 5, "author": "Amelia K.", "text": "The little reading light is a nice touch, especially for darker puzzle pieces in the evening." },
-   { "stars": 5, "author": "Freya N.", "text": "My mum absolutely loves puzzles, but she's always complaining about having nowhere comfortable to do them. This is exactly the sort of gift she'd appreciate." },
-   { "stars": 5, "author": "Isla C.", "text": "Love the patchwork design. It looks much cosier than those plain wooden puzzle tables you normally see." },
-   { "stars": 5, "author": "Ruby S.", "text": "There's something so relaxing about having your own little space to do a puzzle. Put some music on, get comfortable and forget about everything else for an hour." }
+   {
+    "stars": 5,
+    "author": "Charlotte M.",
+    "text": "I usually do my puzzles at the dining table, but having to clear everything away before dinner was getting annoying. Being able to sit comfortably in bed and pick up where I left off is so much nicer."
+   },
+   {
+    "stars": 5,
+    "author": "Emily R.",
+    "text": "The little drawers are probably my favourite feature. I can separate all my pieces without having little piles everywhere."
+   },
+   {
+    "stars": 5,
+    "author": "Sophie T.",
+    "text": "Such a lovely idea for anyone who enjoys puzzles. The backrest makes it feel like a proper little hobby station rather than just a board on your lap."
+   },
+   {
+    "stars": 5,
+    "author": "Grace W.",
+    "text": "My cat has a habit of sitting right in the middle of whatever puzzle I'm working on. The protective cover is such a clever addition."
+   },
+   {
+    "stars": 5,
+    "author": "Lucy H.",
+    "text": "Perfect for a quiet Sunday afternoon with a cup of tea and something on the telly. Really cosy."
+   },
+   {
+    "stars": 5,
+    "author": "Hannah D.",
+    "text": "I never liked sitting at the kitchen table for hours doing puzzles. Having everything within reach while leaning against a cushion makes so much more sense."
+   },
+   {
+    "stars": 5,
+    "author": "Amelia K.",
+    "text": "The little reading light is a nice touch, especially for darker puzzle pieces in the evening."
+   },
+   {
+    "stars": 5,
+    "author": "Freya N.",
+    "text": "My mum absolutely loves puzzles, but she's always complaining about having nowhere comfortable to do them. This is exactly the sort of gift she'd appreciate."
+   },
+   {
+    "stars": 5,
+    "author": "Isla C.",
+    "text": "Love the patchwork design. It looks much cosier than those plain wooden puzzle tables you normally see."
+   },
+   {
+    "stars": 5,
+    "author": "Ruby S.",
+    "text": "There's something so relaxing about having your own little space to do a puzzle. Put some music on, get comfortable and forget about everything else for an hour."
+   }
   ]
  },
  "products": [
@@ -34,8 +88,8 @@
    "featured": true,
    "title": "Kozzly Puzzle Chair",
    "urgency": "HOLIDAY SALE",
-   "price_cents": 9999,
-   "compare_at_cents": 19999,
+   "price_cents": 14999,
+   "compare_at_cents": 29999,
    "images": [
     "images/kozzly-hero.jpg",
     "images/kozzly-board.jpg",
@@ -44,7 +98,10 @@
     "images/kozzly-box.jpg"
    ],
    "highlights": [],
-   "trust": ["🚚 Free shipping", "↩️ 30-day returns"],
+   "trust": [
+    "🚚 Free shipping",
+    "↩️ 30-day returns"
+   ],
    "options": [],
    "sold_out": [],
    "rating": null,
@@ -60,8 +117,8 @@
       "title": "Buy 1",
       "subtitle": "The cosy puzzle chair",
       "badge": "",
-      "price_cents": 9999,
-      "compare_at_cents": 19999,
+      "price_cents": 14999,
+      "compare_at_cents": 29999,
       "gifts": [],
       "whop_plan": ""
      },
@@ -71,8 +128,8 @@
       "title": "Buy 2",
       "subtitle": "One for you, one for your puzzle buddy",
       "badge": "MOST POPULAR",
-      "price_cents": 17999,
-      "compare_at_cents": 39998,
+      "price_cents": 26999,
+      "compare_at_cents": 59998,
       "gifts": [],
       "whop_plan": ""
      },
@@ -82,8 +139,8 @@
       "title": "Buy 3",
       "subtitle": "Share the cosy",
       "badge": "BEST VALUE",
-      "price_cents": 24999,
-      "compare_at_cents": 59997,
+      "price_cents": 37499,
+      "compare_at_cents": 89997,
       "gifts": [],
       "whop_plan": ""
      }
@@ -98,8 +155,10 @@
    "addon": true,
    "title": "Kozzly Puzzle Board",
    "addon_desc": "Rests on the armrests, with slide-out sorting drawers and a cover for your progress.",
-   "price_cents": 2999,
-   "images": ["images/kozzly-drawers.jpg"],
+   "price_cents": 999,
+   "images": [
+    "images/kozzly-drawers.jpg"
+   ],
    "highlights": [],
    "trust": [],
    "options": [],
@@ -109,7 +168,17 @@
     "addons": [],
     "gifts": {},
     "tiers": [
-     { "id": "board", "qty": 1, "title": "Puzzle Board add-on", "subtitle": "", "badge": "", "price_cents": 2999, "compare_at_cents": 0, "gifts": [], "whop_plan": "" }
+     {
+      "id": "board",
+      "qty": 1,
+      "title": "Puzzle Board add-on",
+      "subtitle": "",
+      "badge": "",
+      "price_cents": 999,
+      "compare_at_cents": 0,
+      "gifts": [],
+      "whop_plan": ""
+     }
     ]
    },
    "reviews": [],
