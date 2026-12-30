@@ -99,7 +99,7 @@
   }
   const fail = (msg) => { busy = false; $('.co-overlay').hidden = true; $('#pay-btn').disabled = !ready; $('#pay-btn').textContent = `Pay now · ${money(totalCents)}`; showError(msg || ''); };
 
-  const VERSION = 'v4';
+  const VERSION = 'v5';
   // Put Whop's branding on screen. Waits only if we had to scroll, so wallet sheets keep the shopper's tap.
   async function showBranding(force) {
     const el = $('#whop-branding'), b = el.getBoundingClientRect();
@@ -171,6 +171,8 @@
       console.error(e);
       return unavailable('Secure payment is temporarily unavailable. Please refresh in a moment or contact us.');
     }
+    // Always tell the shopper what Whop will really do about tax.
+    if (CFG.tax === 'included' || CFG.tax === 'added') { $('.co-tax-v').textContent = CFG.tax === 'included' ? 'Included' : 'Added at payment'; $('.co-tax').hidden = false; }
     const missing = cartItems().find((i) => !CFG.plans?.[i.tier]);
     if (missing) return unavailable('An item in your cart is unavailable right now. Please contact us.');
     const plan = CFG.plans[cartItems()[0].tier];

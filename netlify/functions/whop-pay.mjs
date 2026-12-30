@@ -14,23 +14,26 @@ const errMsg = (e) => {
   return String(m).slice(0, 300);
 };
 
-let cache = null; // { at, accountId, plans }
+let cache = null; // { at, accountId, plans, tax }
 async function config(client, origin) {
   if (cache && Date.now() - cache.at < 5 * 60 * 1000) return cache;
   const cat = await (await fetch(`${origin}/data/catalog.json`)).json();
   const tiers = cat.products.flatMap((p) => p.bundles?.tiers || []);
   const PLAN_IDS = [...new Set(tiers.map((t) => t.whop_plan).filter((x) => /^plan_/.test(x || '')))];
   if (!PLAN_IDS.length) throw new Error('No whop_plan set on any bundle in catalog.json');
-  const plans = {}; let accountId = null;
+  const plans = {}, taxTypes = []; let accountId = null;
   for (const id of PLAN_IDS) {
     const p = await client.plans.retrieve({ id });
     accountId = accountId || p.account?.id;
+    taxTypes.push(p.collect_tax === false ? 'none' : p.tax_type);
     const cents = Math.round(Number(p.initial_price) * 100);
     const t = tiers.find((x) => x.price_cents === cents);
     if (t) plans[t.id] = id;
     else console.warn(`Whop plan ${id} costs ${p.initial_price}, which matches no bundle price in catalog.json`);
   }
-  cache = { at: Date.now(), accountId, plans };
+  // 'added' = Whop charges tax on top of our price; 'included' = the price shown is the full charge.
+  const tax = taxTypes.includes('exclusive') ? 'added' : taxTypes.every((t) => t === 'inclusive') ? 'included' : 'none';
+  cache = { at: Date.now(), accountId, plans, tax };
   return cache;
 }
 
@@ -44,7 +47,12 @@ export default async (req) => {
   // Owner's key test: /.netlify/functions/whop-pay?check=1 — asks Whop for something private. Never shows the key or any data.
   // (Whop answers plan lookups even when the key is bad, so the card form loading does not prove the key works.)
   if (req.method === 'GET' && new URL(req.url).searchParams.has('check')) {
-    try { await client.payments.list({ first: 1 }); return json(200, { key_works: true, message: 'Whop accepts this key.' }); }
+    try {
+      await client.payments.list({ first: 1 });
+      cache = null; // read the live tax setting, not a saved copy
+      const { tax } = await config(client, origin);
+      return json(200, { key_works: true, message: 'Whop accepts this key.', tax_setting: tax === 'added' ? 'Tax is ADDED ON TOP of your prices' : tax === 'included' ? 'Tax is INCLUDED in your prices' : 'Whop is not adding tax' });
+    }
     catch (e) {
       const c = e?.statusCode;
       return json(200, { key_works: c === 403 ? 'yes, but missing permissions' : false, whop_status: c || null,
@@ -57,7 +65,7 @@ export default async (req) => {
   try { cfg = await config(client, origin); }
   catch (e) { console.error('Whop config failed', e?.statusCode, e?.body || e); return json(502, { ok: false, error: 'The payment provider is unavailable right now. Please try again.' }); }
 
-  if (req.method === 'GET') return json(200, { ok: true, accountId: cfg.accountId, plans: cfg.plans });
+  if (req.method === 'GET') return json(200, { ok: true, accountId: cfg.accountId, plans: cfg.plans, tax: cfg.tax });
   if (req.method !== 'POST') return json(405, { ok: false, error: 'Method not allowed' });
 
   let b;
