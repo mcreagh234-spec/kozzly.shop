@@ -35,10 +35,23 @@ async function config(client, origin) {
 }
 
 export default async (req) => {
-  const key = (process.env.WHOP_API_KEY || '').trim();
+  // Forgive common paste mistakes: quotes, spaces/line breaks, or a leading "Bearer ".
+  const key = (process.env.WHOP_API_KEY || '').replace(/["'\s]/g, '').replace(/^Bearer/i, '');
   if (!key) return json(500, { ok: false, error: 'Checkout is not set up yet (WHOP_API_KEY missing).' });
   const client = new WhopClient({ token: key });
   const origin = new URL(req.url).origin;
+
+  // Owner's key test: /.netlify/functions/whop-pay?check=1 — asks Whop for something private. Never shows the key or any data.
+  // (Whop answers plan lookups even when the key is bad, so the card form loading does not prove the key works.)
+  if (req.method === 'GET' && new URL(req.url).searchParams.has('check')) {
+    try { await client.payments.list({ first: 1 }); return json(200, { key_works: true, message: 'Whop accepts this key.' }); }
+    catch (e) {
+      const c = e?.statusCode;
+      return json(200, { key_works: c === 403 ? 'yes, but missing permissions' : false, whop_status: c || null,
+        message: c === 401 ? 'Whop does not recognise this key. Create a new Account API key, save it as WHOP_API_KEY in Netlify, then redeploy.'
+          : c === 403 ? 'The key is real but is missing payment permissions.' : 'Could not reach Whop. Try again in a minute.' });
+    }
+  }
 
   let cfg;
   try { cfg = await config(client, origin); }
