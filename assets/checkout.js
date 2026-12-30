@@ -155,7 +155,8 @@
       await scriptP;
       payments = window.WhopElements().payments.create({ accountId: CFG.accountId, plan, returnUrl: location.origin + '/thank-you.html' });
       $('#card-container').innerHTML = '';
-      payments.create('payment', { onChange: (e) => { ready = !!e?.complete; $('#pay-btn').disabled = !ready || busy; } }).mount('#card-container');
+      // Hide Whop's own address/billing block — our Shopify-style form collects it and we pass it at confirm time.
+      payments.create('payment', { fields: { billingDetails: 'never' }, onChange: (e) => { ready = !!e?.complete; $('#pay-btn').disabled = !ready || busy; } }).mount('#card-container');
       payments.create('branding').mount('#whop-branding');
     } catch (e) {
       console.error('Whop elements failed', e);
