@@ -59,3 +59,11 @@
   [headers.values]
     Content-Type = "text/plain"
     Cache-Control = "public, max-age=3600"
+
+# Private dashboard: never indexed, never framed.
+[[headers]]
+  for = "/analytics.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    X-Frame-Options = "DENY"
+    Cache-Control = "no-store"

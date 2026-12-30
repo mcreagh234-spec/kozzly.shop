@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kozzly analytics</title><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<link rel="icon" href="images/favicon.png">
+<style>
+:root{--bg:#f7f3ed;--card:#fff;--ink:#33261f;--mute:#75675c;--line:#e8dfd3;--accent:#a9603b;--soft:#f3e4d8;--good:#2f6b3a;--bad:#a62b2b}
+*{box-sizing:border-box;margin:0}body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);padding:16px 16px 48px}
+main,.login{max-width:1080px;margin:0 auto}button,select,input{font:inherit;color:inherit}[hidden]{display:none!important}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}.top h1{font-size:1.35rem;margin-right:auto}
+select,.btn,input{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;min-height:44px}.btn{cursor:pointer}.pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;min-width:0}.card h2{font-size:1rem;margin-bottom:10px}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}@media(min-width:760px){.kpis{grid-template-columns:repeat(3,1fr)}.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}}
+.kpi{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;cursor:pointer}.kpi[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.kpi span{display:block;color:var(--mute);font-size:.85rem}.kpi b{display:block;font-size:1.5rem;font-variant-numeric:tabular-nums}
+.note{color:var(--mute);font-size:.85rem}.warn{background:#fdf0ee;border-color:#e9c4bf;color:var(--bad)}
+.chart{position:relative}.chart svg{display:block;width:100%;height:220px;touch-action:pan-y}.tip{position:absolute;top:0;background:var(--ink);color:#fff;border-radius:8px;padding:6px 9px;font-size:.82rem;pointer-events:none;white-space:nowrap}
+.step{margin:12px 0}.step p{display:flex;justify-content:space-between;gap:10px}.bar{height:12px;background:var(--soft);border-radius:4px;margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent);border-radius:0 4px 4px 0}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.9rem}th{text-align:left;color:var(--mute);font-weight:500;font-size:.82rem}th,td{padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}.wide td,.wide th{white-space:nowrap}.num{text-align:right;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;border-radius:99px;padding:2px 9px;font-size:.8rem;background:var(--soft)}.tag.ok{background:#e2f0e4;color:var(--good)}.tag.no{background:#fbe6e4;color:var(--bad)}
+.login{max-width:360px;margin-top:12vh}.login form{display:grid;gap:12px}summary{cursor:pointer;color:var(--mute);font-size:.85rem;margin-top:10px;min-height:32px}
+</style></head><body>
+<div class="login card" id="login" hidden><form><h1 style="font-size:1.3rem">Kozzly analytics</h1>
+<label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required><button class="btn pri">Log in</button><p class="note" id="lmsg" role="alert"></p></form></div>
+<main id="app" hidden>
+<div class="top"><h1>Kozzly analytics</h1><select id="range" aria-label="Date range"><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select><button class="btn" id="refresh">Refresh</button><button class="btn" id="out">Log out</button></div>
+<div id="warns"></div><div class="kpis" id="kpis"></div>
+<section class="card"><h2 id="ctitle"></h2><div class="chart" id="chart"></div><details><summary>Show as table</summary><div class="scroll" id="ctable"></div></details></section>
+<section class="card"><h2>From visit to purchase</h2><div id="funnel"></div></section>
+<div class="cols"><section class="card"><h2>Where visitors come from</h2><div id="sources"></div></section><section class="card"><h2>Countries</h2><div id="countries"></div></section><section class="card"><h2>Devices</h2><div id="devices"></div></section></div>
+<section class="card"><h2>Orders and payment attempts</h2><div class="scroll" id="orders"></div></section>
+<section class="card"><h2>Recent visitors</h2><div class="scroll" id="visitors"></div></section>
+<p class="note" id="foot"></p></main>
+<script>
+(() => {
+const $ = (s) => document.querySelector(s), esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const usd = (c) => (c / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' }), int = (n) => n.toLocaleString('en-US'), pct = (a, b) => (b ? (100 * a / b).toFixed(1) + '%' : '–');
+const when = (t) => new Date(t * 1000).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+const TIER = { single: '1 chair', duo: '2-chair bundle', trio: '3-chair bundle', board: 'Puzzle board' };
+const cart = (s) => (s || '').split(',').filter(Boolean).map((x) => { const m = x.trim().match(/^(\d+)x (\w+)$/) || (x.match(/^(\w+):(\d+)$/) || []).slice().reverse(); const [q, t] = x.includes('x ') ? [m[1], m[2]] : [m[0], m[1]]; return `${TIER[t] || t || x}${q > 1 ? ' ×' + q : ''}`; }).join(' + ');
+const K = [['sessions', 'Sessions', int], ['carts', 'Added to cart', int], ['checkouts', 'Reached checkout', int], ['orders', 'Purchases', int], ['sales', 'Sales after refunds', usd], ['rate', 'Conversion rate', (v) => (v == null ? '–' : v.toFixed(1) + '%')]];
+let D, metric = 'sessions', seq = 0;
+
+const api = async (b) => { const r = await fetch('/api/stats', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }); let j = {}; try { j = await r.json(); } catch {} return { ok: r.ok, status: r.status, ...j }; };
+function range() {
+  const r = $('#range').value, day = (n) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + n); return d; }, sec = (d) => Math.floor(d / 1000), now = Math.floor(Date.now() / 1000) + 1;
+  if (r === 'today' || r === 'yesterday') {
+    const a = sec(day(r === 'today' ? 0 : -1)), end = r === 'today' ? now : sec(day(0)), bounds = [];
+    for (let t = a; t < end; t += 3600) bounds.push(t);
+    const p = sec(day(r === 'today' ? -1 : -2)); return { hourly: true, bounds: [...bounds, end], prev: [p, r === 'today' ? p + (end - a) : a] };
+  }
+  const n = +r, bounds = []; for (let i = n - 1; i >= 0; i--) bounds.push(sec(day(-i)));
+  return { bounds: [...bounds, now], prev: [sec(day(-2 * n + 1)), bounds[0]] };
+}
+function show(login, msg) { $('#login').hidden = !login; $('#app').hidden = login; if (login) $('#lmsg').textContent = msg || ''; }
+async function load() {
+  const me = ++seq, r = range(); $('#refresh').textContent = 'Loading…';
+  const d = await api({ bounds: r.bounds, prev: r.prev }).catch(() => ({ error: 'No connection. Try again.' }));
+  if (me !== seq) return; $('#refresh').textContent = 'Refresh';
+  if (d.login || d.setup) return show(true, d.setup ? d.error : '');
+  if (!d.ok) { show(false); $('#warns').innerHTML = `<p class="card warn">${esc(d.error || `Could not load the numbers (error ${d.status || ''}). Try again in a minute.`)}</p>`; return; }
+  try { localStorage.setItem('kz_owner', '1'); } catch {}
+  D = { ...d, hourly: r.hourly }; for (const x of [D.now, D.prev, ...D.series]) x.rate = x.sessions ? 100 * x.orders / x.sessions : null;
+  show(false); render();
+}
+function delta(k) { const a = D.now[k], b = D.prev[k]; if (a == null || !b) return 'No earlier data to compare'; const p = 100 * (a - b) / b; return `${p >= 0 ? '▲' : '▼'} ${Math.abs(p).toFixed(0)}% vs previous period`; }
+function render() {
+  const n = D.now, bad = { orders: D.ordersError, sales: D.ordersError, rate: D.ordersError || D.visitsError, sessions: D.visitsError, carts: D.visitsError, checkouts: D.visitsError };
+  $('#warns').innerHTML = [D.visitsError, D.ordersError, D.capped && 'Too many payments to load at once: older ones are missing from this range.'].filter(Boolean).map((e) => `<p class="card warn">${esc(e)}</p>`).join('');
+  $('#kpis').innerHTML = K.map(([k, l, f]) => `<button class="kpi" data-k="${k}" aria-pressed="${k === metric}"><span>${l}</span><b>${bad[k] ? '–' : f(n[k])}</b><span>${bad[k] ? 'Unavailable' : delta(k)}</span></button>`).join('');
+  document.querySelectorAll('.kpi').forEach((b) => (b.onclick = () => { metric = b.dataset.k; render(); }));
+  chart();
+  const steps = [['Sessions', n.sessions], ['Added to cart', n.carts], ['Reached checkout', n.checkouts], ['Purchased', n.orders]];
+  $('#funnel').innerHTML = steps.map(([l, v]) => `<div class="step"><p><span>${l}</span><span><b>${int(v)}</b> · ${pct(v, n.sessions)}</span></p><div class="bar"><i style="width:${n.sessions ? Math.min(100, 100 * v / n.sessions) : 0}%"></i></div></div>`).join('') + (n.orders ? `<p class="note">Average order: ${usd(n.aov)}</p>` : '');
+  for (const k of ['sources', 'countries', 'devices']) $('#' + k).innerHTML = D[k].length ? `<table><thead><tr><th></th><th class="num">Sessions</th><th class="num">Carts</th></tr></thead><tbody>${D[k].map((r) => `<tr><td>${esc(r.name)}</td><td class="num">${int(r.n)}</td><td class="num">${int(r.carts)}</td></tr>`).join('')}</tbody></table>` : '<p class="note">No visits in this range yet.</p>';
+  const st = (o) => { const s = o.sub || o.status; if (o.paid && o.refunded >= o.total && o.total) return ['Refunded', 'no']; if (/dispute/.test(s)) return ['Dispute', 'no']; if (o.paid) return [o.refunded ? 'Partly refunded' : 'Paid', 'ok']; if (/failed|blocked|canceled|void|uncollect/.test(s)) return ['Failed', 'no']; if (/incomplete|draft|open/.test(s)) return ['Not finished', '']; return [s.replace(/_/g, ' '), '']; };
+  $('#orders').innerHTML = D.orders.length ? `<table class="wide"><thead><tr><th>When</th><th>Status</th><th class="num">Total</th><th>Customer</th><th>Items</th></tr></thead><tbody>${D.orders.map((o) => { const [l, c] = st(o); return `<tr><td>${when(o.at)}</td><td><span class="tag ${c}">${esc(l)}</span>${o.why && !o.paid ? `<br><span class="note">${esc(o.why)}</span>` : ''}</td><td class="num">${usd(o.total)}</td><td>${esc(o.name || '–')}<br><span class="note">${esc(o.place)}</span></td><td>${esc(cart(o.cart) || '–')}</td></tr>`; }).join('')}</tbody></table>` : '<p class="note">No orders or payment attempts in this range.</p>';
+  const S = ['Looked around', 'Added to cart', 'Reached checkout', 'Purchased'];
+  $('#visitors').innerHTML = D.visitors.length ? `<table class="wide"><thead><tr><th>Last step</th><th>Got as far as</th><th>From</th><th>Place</th><th>In cart</th></tr></thead><tbody>${D.visitors.map((v) => `<tr><td>${when(v.at)}</td><td><span class="tag ${v.step === 3 ? 'ok' : ''}">${S[v.step]}</span></td><td>${esc(v.source)}${v.camp ? `<br><span class="note">${esc(v.camp)}</span>` : ''}</td><td>${esc(v.place || 'Unknown')}<br><span class="note">${esc(v.device)}</span></td><td>${esc(cart(v.items) || '–')}</td></tr>`).join('')}</tbody></table>` : '<p class="note">No visitors in this range yet.</p>';
+  $('#foot').textContent = `Updated ${new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}. New visits can take about a minute to show. Visits from this browser are not counted.`;
+}
+function chart() {
+  const [, label, f] = K.find((k) => k[0] === metric), s = D.series, W = Math.max(280, $('#chart').clientWidth), H = 220, L = 8, R = 8, T = 26, B = 26;
+  const vals = s.map((p) => p[metric] ?? 0), max = Math.max(...vals), top = max || 1, x = (i) => (s.length > 1 ? L + (W - L - R) * i / (s.length - 1) : W / 2), y = (v) => H - B - (H - T - B) * v / top;
+  const lab = (t) => new Date(t * 1000).toLocaleString('en-US', D.hourly ? { hour: 'numeric' } : { month: 'short', day: 'numeric' });
+  $('#ctitle').textContent = `${label} by ${D.hourly ? 'hour' : 'day'}`;
+  const pts = vals.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`), ticks = [...new Set([0, Math.floor((s.length - 1) / 2), s.length - 1])];
+  $('#chart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}, highest ${esc(f(max))}"><line x1="${L}" x2="${W - R}" y1="${T}" y2="${T}" stroke="#eee5da"/><line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" stroke="#d9cdbf"/><text x="${L}" y="${T - 8}" font-size="12" fill="#75675c">${max ? esc(f(max)) : 'Nothing yet'}</text><polyline points="${pts.join(' ')}" fill="none" stroke="#a9603b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${s.length === 1 ? `<circle cx="${x(0)}" cy="${y(vals[0])}" r="4" fill="#a9603b"/>` : ''}${ticks.map((i) => `<text x="${x(i)}" y="${H - 7}" font-size="12" fill="#75675c" text-anchor="${s.length === 1 ? 'middle' : i === 0 ? 'start' : i === s.length - 1 ? 'end' : 'middle'}">${esc(lab(s[i].t))}</text>`).join('')}<g class="cross" visibility="hidden"><line y1="${T}" y2="${H - B}" stroke="#b9a999"/><circle r="4.5" fill="#a9603b" stroke="#fff" stroke-width="2"/></g></svg><div class="tip" hidden></div>`;
+  $('#ctable').innerHTML = `<table><thead><tr><th>${D.hourly ? 'Hour' : 'Day'}</th><th class="num">${esc(label)}</th></tr></thead><tbody>${s.map((p) => `<tr><td>${esc(lab(p.t))}</td><td class="num">${esc(f(p[metric] ?? (metric === 'rate' ? null : 0)))}</td></tr>`).join('')}</tbody></table>`;
+  const svg = $('#chart svg'), g = $('.cross'), tip = $('.tip');
+  const move = (e) => { const i = Math.max(0, Math.min(s.length - 1, Math.round((e.clientX - svg.getBoundingClientRect().left - L) / ((W - L - R) / Math.max(1, s.length - 1))))); g.setAttribute('visibility', 'visible'); g.querySelector('line').setAttribute('x1', x(i)); g.querySelector('line').setAttribute('x2', x(i)); g.querySelector('circle').setAttribute('cx', x(i)); g.querySelector('circle').setAttribute('cy', y(vals[i])); tip.hidden = false; tip.textContent = `${lab(s[i].t)}: ${f(s[i][metric])}`; tip.style.left = Math.max(0, Math.min(W - tip.offsetWidth, x(i) - tip.offsetWidth / 2)) + 'px'; };
+  svg.onpointermove = svg.onpointerdown = move; svg.onpointerleave = () => { g.setAttribute('visibility', 'hidden'); tip.hidden = true; };
+}
+$('#login form').onsubmit = async (e) => { e.preventDefault(); $('#lmsg').textContent = 'Checking…'; const r = await api({ password: $('#pw').value }).catch(() => ({ error: 'No connection. Try again.' })); if (r.ok) { $('#pw').value = ''; load(); } else $('#lmsg').textContent = r.error || (r.status === 429 ? 'Too many tries. Wait a minute.' : 'Could not log in.'); };
+$('#range').onchange = $('#refresh').onclick = load; $('#out').onclick = async () => { await api({ logout: true }).catch(() => {}); show(true, 'Logged out.'); };
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => D && !$('#app').hidden && chart(), 150); });
+setInterval(() => { if (!document.hidden && D && !$('#app').hidden) load(); }, 60000);
+load();
+})();
+</script></body></html>

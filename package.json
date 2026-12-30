@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@whop/sdk": "2.8.1"
+    "@whop/sdk": "2.8.1",
+    "@netlify/blobs": "11.1.15"
   }
 }
