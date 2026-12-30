@@ -7,15 +7,23 @@ const txt = (v, n) => (typeof v === 'string' ? v.replace(/[^\p{L}\p{N} .,:_()&'+
 const BOTS = /bot|crawl|spider|slurp|preview|facebookexternalhit|headless|lighthouse|monitor|curl|wget|python|axios|node-fetch/i;
 
 export default async (req, context) => {
-  const done = () => new Response(null, { status: 204 });
+  const done = (why) => new Response(null, { status: 204, headers: why ? { 'X-Not-Counted': why } : {} });
   if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 });
   const ua = req.headers.get('user-agent') || '';
-  if (!ua || BOTS.test(ua)) return done();
-  try { if (new URL(req.headers.get('origin')).host !== new URL(req.url).host) return done(); } catch { return done(); }
+  if (!ua || BOTS.test(ua)) return done('bot');
+  // Only our own pages may report. The host can arrive under different names behind Netlify, so accept any that match.
+  const hosts = [req.url, context?.site?.url, process.env.URL, process.env.DEPLOY_PRIME_URL, `https://${req.headers.get('host')}`, `https://${req.headers.get('x-forwarded-host')}`].map((u) => { try { return new URL(u).host; } catch { return ''; } });
+  let from = ''; try { from = new URL(req.headers.get('origin') || req.headers.get('referer')).host; } catch {}
+  if (req.headers.get('sec-fetch-site') !== 'same-origin' && !(from && hosts.includes(from))) return done('origin');
 
   let b;
-  try { const raw = await req.text(); if (raw.length > 1000) return done(); b = JSON.parse(raw); } catch { return done(); }
-  if (!/^[0-9a-f]{18}$/.test(b?.id || '') || !STEPS.includes(b.step)) return done();
+  try { const raw = await req.text(); if (raw.length > 1000) return done('size'); b = JSON.parse(raw); } catch { return done('format'); }
+  // Self-check from analytics.html: can we save and find a record? Adds nothing to the numbers.
+  if (b?.step === 'ping') {
+    try { const s = getStore('analytics'); await s.set('check/ping', '1'); return Response.json({ ok: (await s.list({ prefix: 'check/' })).blobs.length > 0 }); }
+    catch (e) { console.error('ping failed', e); return Response.json({ ok: false, error: String(e?.message).slice(0, 200) }, { status: 500 }); }
+  }
+  if (!/^[0-9a-f]{18}$/.test(b?.id || '') || !STEPS.includes(b.step)) return done('format');
 
   const d = {};
   if (b.step === 'visit') {
@@ -33,7 +41,7 @@ export default async (req, context) => {
   let packed = Buffer.from(JSON.stringify(d)).toString('base64url');
   if (packed.length > 480) packed = Buffer.from(JSON.stringify({ s: d.s, d: d.d })).toString('base64url'); // storage keys max out at 600 bytes
   try { await getStore('analytics').set(`v1/${now.toISOString().slice(0, 10)}/${b.id}/${b.step}/${Math.floor(now / 1000)}/${packed}`, '1'); }
-  catch (e) { console.error('track failed', e?.message); }
+  catch (e) { console.error('track failed', e?.message); return new Response(null, { status: 500 }); }
   return done();
 };
 

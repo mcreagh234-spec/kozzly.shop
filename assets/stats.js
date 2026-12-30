@@ -1,10 +1,10 @@
 /* Store analytics: tells our own /api/track which step a visit reached (visit → cart → checkout → order).
    Uses a random visit ID that expires after 30 minutes idle. No name, email or IP address is sent or saved here. */
 (() => {
-  const KEY = 'kz_visit', CART = 'tt_cart_v2', now = Date.now();
+  const KEY = 'kz_visit2', CART = 'tt_cart_v2', now = Date.now();
   let v, off = false;
   try {
-    off = localStorage.getItem('kz_owner') === '1'; // set when the owner logs in to analytics.html
+    off = localStorage.getItem('kz_skip_me') === '1'; // the "Don't count this device" box on analytics.html
     v = JSON.parse(localStorage.getItem(KEY));
   } catch {}
   if (off || navigator.webdriver) return;
@@ -15,8 +15,8 @@
     if (v.sent[step] === mark || (step === 'visit' && v.sent.visit)) return save();
     v.sent[step] = mark; save();
     const body = JSON.stringify({ id: v.id, step, ...data });
-    try { if (navigator.sendBeacon?.('/api/track', body)) return; } catch {}
-    fetch('/api/track', { method: 'POST', body, keepalive: true }).catch(() => {});
+    const undo = () => { delete v.sent[step]; save(); }; // not recorded: try again on the next page
+    fetch('/api/track', { method: 'POST', body, keepalive: true }).then((r) => { if (!r.ok) undo(); }).catch(undo);
   };
   const cart = () => { try { return JSON.parse(localStorage.getItem(CART)).map((l) => `${l.tier}:${l.qty || 1}`).join(',').slice(0, 80); } catch { return ''; } };
 
