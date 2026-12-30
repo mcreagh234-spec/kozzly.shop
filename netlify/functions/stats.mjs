@@ -1,5 +1,5 @@
 // Private numbers for analytics.html. Visits come from track.mjs; orders come live from Whop.
-// Netlify environment variables:  ADMIN_PASSWORD (10+ characters, you choose it)  and  WHOP_API_KEY (already used by checkout).
+// Netlify environment variables:  ADMIN_PASSWORD (8+ characters, you choose it)  and  WHOP_API_KEY (already used by checkout).
 import { getStore } from '@netlify/blobs';
 import { WhopClient } from '@whop/sdk';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
@@ -67,7 +67,7 @@ const source = (s) => { const r = s.v?.s || s.v?.r || ''; return r ? NAMES.find(
 export default async (req) => {
   const pw = process.env.ADMIN_PASSWORD || '';
   if (req.method !== 'POST') return json(405, { error: 'Method not allowed' });
-  if (pw.length < 10) return json(503, { setup: true, error: 'Add ADMIN_PASSWORD (10 or more characters) in Netlify → Environment variables, then redeploy.' });
+  if (pw.length < 8) return json(503, { setup: true, error: 'Add ADMIN_PASSWORD (8 or more characters) in Netlify → Environment variables, then redeploy.' });
   let b; try { b = await req.json(); } catch { return json(400, { error: 'Bad request' }); }
   const now = Math.floor(Date.now() / 1000);
 
