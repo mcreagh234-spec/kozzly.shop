@@ -78,6 +78,9 @@ export default async (req) => {
     console.error('Whop payment failed', e?.statusCode, JSON.stringify(e?.body || e?.message));
     let msg = errMsg(e);
     if (/one per order/i.test(msg)) msg = 'Only one of each bundle can be purchased per order right now. Please lower the quantity or contact us.';
+    // 401/403 = our API key was refused (setup problem, not the shopper's card). Card never charged.
+    if ([401, 403].includes(e?.statusCode)) msg = `We could not take the payment because of a store setup problem. Your card was not charged. (Whop key ${e.statusCode}: ${errMsg(e).slice(0, 160)})`;
+    else msg = `${msg} (Whop ${e?.statusCode || 'error'})`;
     return json(402, { ok: false, error: msg });
   }
 };

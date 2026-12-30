@@ -99,7 +99,7 @@
   }
   const fail = (msg) => { busy = false; $('.co-overlay').hidden = true; $('#pay-btn').disabled = !ready; $('#pay-btn').textContent = `Pay now · ${money(totalCents)}`; showError(msg || ''); };
 
-  const VERSION = 'v3';
+  const VERSION = 'v4';
   // Put Whop's branding on screen. Waits only if we had to scroll, so wallet sheets keep the shopper's tap.
   async function showBranding(force) {
     const el = $('#whop-branding'), b = el.getBoundingClientRect();
@@ -146,7 +146,9 @@
       const r = await window.WhopElements().payments.handleNextAction({ clientSecret: j.clientSecret, returnUrl: location.origin + '/thank-you.html' });
       if (r.redirected) return; // bank/3DS page; they come back to thank-you.html
       if (r.status === 'succeeded' || r.status === 'paid' || r.status === 'processing') return done(j.id);
-      throw new Error(r.lastPaymentError?.message || 'Your card was not charged. Please try again or use another card.');
+      console.error('Whop next step not completed', r);
+      const le = r.lastPaymentError;
+      throw new Error(`Your bank did not approve the security check, so the payment did not go through. Please try again or use another card. (Bank step: ${[r.status, le?.code, le?.decline_code, le?.message].filter(Boolean).join(', ')} ${VERSION})`);
     } catch (e) {
       fail(e.message || 'Payment failed. Please try again.');
     }
